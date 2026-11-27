@@ -113,6 +113,11 @@ pub enum Direction {
 }
 
 impl Direction {
+    /// Different definition as for linear movements `CW` does not make sense
+    pub const POSITIVE : Self = Self::CW;
+    /// Different definition as for linear movements `CCW` does not make sense
+    pub const NEGATIVE : Self = Self::CCW;
+
     /// Creates a new `Direction` value from a bool
     /// - `true` is `CW`
     /// - `false` is `CCW`

@@ -12,6 +12,9 @@ use core::time::Duration;
 #[cfg(feature = "serde")]
 use serde::{Serialize, Deserialize}; 
 
+/// The float type used as basis for these units
+type FloatBase = f32;
+
 // ####################
 // #    Submodules    #
 // ####################
@@ -52,22 +55,22 @@ use crate as syunit;
 // ########################
     /// General trait for all units, defines the basic constraints required to work with units
     pub trait Unit : 
-        From<f32> + Into<f32> +
+        From<FloatBase> + Into<FloatBase> +
         Copy + Clone + Debug + Display + PartialEq + PartialOrd + Default + 
         FromStr + core::fmt::Debug + core::fmt::Display +
-        Mul<f32, Output = Self> + Div<f32, Output = Self> + Div<Self, Output = f32> + Neg<Output = Self> +
+        Mul<FloatBase, Output = Self> + Div<FloatBase, Output = Self> + Div<Self, Output = FloatBase> + Neg<Output = Self> +
         Mul<Factor, Output = Self>
     where  
         Self : Sized
     { 
         /// Zero value of this unit (0.0)
         const ZERO : Self;
-        /// Positive Infinity value of this unit (f32::INFINITY)
+        /// Positive Infinity value of this unit
         const INFINITY : Self;
-        /// Negative Infinity value of this unit (f32::INFINITY)
+        /// Negative Infinity value of this unit
         const NEG_INFINITY : Self;
 
-        /// NaN value of this unit (f32::NAN)
+        /// Not a number value of this unit
         /// 
         /// ```rust
         /// use syunit::prelude::*;
@@ -102,34 +105,54 @@ use crate as syunit;
         }
 
         /// Returns the unit raised to the given integer power `pow`
+        /// 
+        /// ```rust
+        /// use syunit::prelude::*;
+        /// 
+        /// assert_eq!(Radians(4.0).powi(3), Radians(64.0));
+        /// assert_eq!(Radians(2.0).powi(-2), Radians(0.25));
+        /// 
+        /// ```
         #[inline(always)]
         fn powi(self, pow : i32) -> Self {
-            Self::from(self.into().powi(pow))
+            let mut base = 1.0;
+
+            for _ in 0 .. pow {
+                base *= self.into();
+            }
+
+            for _ in 0 .. -pow {
+                base /= self.into();
+            }
+
+            Self::from(base)
         }
 
         /// Returns the unit raised to the given power `pow`
         #[inline(always)]
-        fn powf(self, pow : f32) -> Self {
-            Self::from(self.into().powf(pow))
+        fn powf(self, pow : FloatBase) -> Self {
+            Self::from(libm::powf(self.into(), pow))
         }
 
-        /// Returns the sin of this units value
-        #[inline(always)]
-        fn sin(self) -> f32 {
-            self.into().sin()
-        }
+        /* Trigonometric */
+            /// Returns the sin of this units value, see [libm::sin]
+            #[inline]
+            fn sin(self) -> FloatBase {
+                libm::sinf(self.into())
+            }
 
-        /// Returns the cos of this units value
-        #[inline(always)]
-        fn cos(self) -> f32 {
-            self.into().tan()
-        }
+            /// Returns the cos of this units value, see [libm::cos]
+            #[inline(always)]
+            fn cos(self) -> FloatBase {
+                libm::cosf(self.into())
+            }
 
-        /// Returns the tan of this units value
-        #[inline(always)]
-        fn tan(self) -> f32 {
-            self.into().tan()
-        }
+            /// Returns the tan of this units value, see [libm::tan]
+            #[inline(always)]
+            fn tan(self) -> FloatBase {
+                libm::tanf(self.into())
+            }
+        /**/
 
         /// Get the direction of the value (positive or negative)
         /// 
@@ -185,6 +208,26 @@ use crate as syunit;
                 }
             }
         //
+
+        /* Rounding */
+            /// Ceils the given unit, see [libm::ceil]
+            #[inline]
+            fn ceil(self) -> Self {
+                Self::from(libm::ceilf(self.into()))
+            }
+
+            /// Rounds the given unit, see [libm::round]
+            #[inline]
+            fn round(self) -> Self {
+                Self::from(libm::roundf(self.into()))
+            }
+
+            /// Floors the given unit, see [libm::floor]
+            #[inline]
+            fn floor(self) -> Self {
+                Self::from(libm::floorf(self.into()))
+            }
+        /**/
     }
 
     /// Marker traits for units, that can be added and subtracted from themselfs
@@ -289,7 +332,7 @@ use crate as syunit;
     }
 
     /// A helper trait for calculations with inertia units
-    pub trait InertiaUnit<B : Clone + Copy + Into<f32>> : Unit {
+    pub trait InertiaUnit<B : Clone + Copy + Into<FloatBase>> : Unit {
         /// The inertia type that will be created when reducing the inertia
         type Reduced : Unit;
 
@@ -311,7 +354,7 @@ use crate as syunit;
 // #    General Units    #
 // #######################
     // Time
-        /// Represents a time in seconds as a [f32]
+        /// Represents a time in seconds as a [FloatBase]
         /// 
         /// ```rust
         /// use core::time::Duration;
@@ -333,7 +376,7 @@ use crate as syunit;
         /// ```
         #[derive(Clone, Copy, Default, PartialEq, PartialOrd)]
         #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
-        pub struct Seconds(pub f32);
+        pub struct Seconds(pub FloatBase);
         basic_unit!(Seconds);
         additive_unit!(Seconds);
         
@@ -370,12 +413,12 @@ use crate as syunit;
         /// ```
         #[derive(Clone, Copy, Default, PartialEq, PartialOrd)]
         #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
-        pub struct Hertz(pub f32);
+        pub struct Hertz(pub FloatBase);
         basic_unit!(Hertz, "Hz");
         additive_unit!(Hertz);
 
         impl Mul<Hertz> for Seconds {
-            type Output = f32;
+            type Output = FloatBase;
 
             #[inline]
             fn mul(self, rhs: Hertz) -> Self::Output {
@@ -384,7 +427,7 @@ use crate as syunit;
         }
 
         impl Mul<Seconds> for Hertz {
-            type Output = f32;
+            type Output = FloatBase;
 
             #[inline]
             fn mul(self, rhs: Seconds) -> Self::Output {
@@ -392,7 +435,7 @@ use crate as syunit;
             }
         }
 
-        impl Div<Hertz> for f32 {
+        impl Div<Hertz> for FloatBase {
             type Output = Seconds;
 
             #[inline(always)]
@@ -401,7 +444,7 @@ use crate as syunit;
             }
         }
 
-        impl Div<Seconds> for f32 {
+        impl Div<Seconds> for FloatBase {
             type Output = Hertz;
 
             #[inline(always)]
@@ -426,7 +469,7 @@ use crate as syunit;
     /// ```
     #[derive(Clone, Copy, Default, PartialEq, PartialOrd)]
     #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
-    pub struct PositionRad(pub f32);
+    pub struct PositionRad(pub FloatBase);
     syunit::basic_unit!(PositionRad, "rad");
     syunit::position_unit!(PositionRad, Radians);
 
@@ -446,7 +489,7 @@ use crate as syunit;
     /// ```
     #[derive(Clone, Copy, Default, PartialEq, PartialOrd)]
     #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
-    pub struct Radians(pub f32);
+    pub struct Radians(pub FloatBase);
     syunit::basic_unit!(Radians, "rad");
     syunit::additive_unit!(Radians);
     syunit::derive_units!(Radians, RadPerSecond, Seconds);
@@ -467,7 +510,7 @@ use crate as syunit;
     /// ```
     #[derive(Clone, Copy, Default, PartialEq, PartialOrd)]
     #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
-    pub struct RadPerSecond(pub f32);
+    pub struct RadPerSecond(pub FloatBase);
     syunit::basic_unit!(RadPerSecond, "rad/s");
     syunit::additive_unit!(RadPerSecond);
     syunit::derive_units!(RadPerSecond, RadPerSecond2, Seconds);
@@ -488,7 +531,7 @@ use crate as syunit;
     /// ```
     #[derive(Clone, Copy, Default, PartialEq, PartialOrd)]
     #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
-    pub struct RadPerSecond2(pub f32);
+    pub struct RadPerSecond2(pub FloatBase);
     syunit::basic_unit!(RadPerSecond2, "rad/s^2");
     syunit::additive_unit!(RadPerSecond2);
     syunit::derive_units!(RadPerSecond2, RadPerSecond3, Seconds);
@@ -509,7 +552,7 @@ use crate as syunit;
     /// ```
     #[derive(Clone, Copy, Default, PartialEq, PartialOrd)]
     #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
-    pub struct RadPerSecond3(pub f32);
+    pub struct RadPerSecond3(pub FloatBase);
     syunit::basic_unit!(RadPerSecond3, "rad/s^3");
     syunit::additive_unit!(RadPerSecond3);
 //
