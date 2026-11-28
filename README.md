@@ -1,5 +1,5 @@
 <p align="center">
-    <img src="design/logo/syunit_logo_titled.svg" width="50%" />
+    <img src="design/syunit_logo_text.png" width="60%" />
 </p>
 
 -----------------------------

@@ -15,7 +15,7 @@
     /// input * by = output
     /// ```
     /// 
-    /// Optionally a conversion (a [f32] literal) can be added: 
+    /// Optionally a conversion (a [f32] / [f64] literal) can be added: 
     /// 
     /// ```rust, ignore
     /// ( $input:ident, $by:ident, $output:ident, $conv:literal ) 
@@ -87,7 +87,7 @@
     /// input / by = output
     /// ```
     /// 
-    /// Optionally a conversion (a [f32] literal) can be added: 
+    /// Optionally a conversion (a [f32] / [f64] literal) can be added: 
     /// 
     /// ```rust, ignore
     /// ( $input:ident, $by:ident, $output:ident, $conv:literal ) 
@@ -216,10 +216,10 @@
         ( $a:ident ) => {      
             // Display traits
                 impl core::str::FromStr for $a {
-                    type Err = <f32 as core::str::FromStr>::Err;
+                    type Err = <syunit::FloatBase as core::str::FromStr>::Err;
                 
                     fn from_str(s: &str) -> Result<Self, Self::Err> {
-                        Ok(Self(s.parse::<f32>()?))
+                        Ok(Self(s.parse::<syunit::FloatBase>()?))
                     }
                 }
 
@@ -229,16 +229,16 @@
                     }
                 }
 
-                impl core::convert::From<f32> for $a {
+                impl core::convert::From<syunit::FloatBase> for $a {
                     #[inline(always)]
-                    fn from(value : f32) -> Self {
+                    fn from(value : syunit::FloatBase) -> Self {
                         Self(value)
                     }
                 }
 
-                impl core::convert::Into<f32> for $a {
+                impl core::convert::Into<syunit::FloatBase> for $a {
                     #[inline(always)]
-                    fn into(self) -> f32 {
+                    fn into(self) -> syunit::FloatBase {
                         self.0
                     }
                 }
@@ -256,16 +256,16 @@
             //
 
             // Multiplication
-                impl core::ops::Mul<f32> for $a {
+                impl core::ops::Mul<syunit::FloatBase> for $a {
                     type Output = $a;
                     
                     #[inline(always)]
-                    fn mul(self, rhs: f32) -> Self::Output {
+                    fn mul(self, rhs: syunit::FloatBase) -> Self::Output {
                         $a(self.0 * rhs)
                     }
                 }
 
-                impl core::ops::Mul<$a> for f32 {
+                impl core::ops::Mul<$a> for syunit::FloatBase {
                     type Output = $a;
 
                     #[inline(always)]
@@ -276,17 +276,17 @@
             // 
             
             // Division
-                impl core::ops::Div<f32> for $a {
+                impl core::ops::Div<syunit::FloatBase> for $a {
                     type Output = $a;
                 
                     #[inline(always)]
-                    fn div(self, rhs: f32) -> Self::Output {
+                    fn div(self, rhs: syunit::FloatBase) -> Self::Output {
                         $a(self.0 / rhs)
                     }
                 }
 
                 impl core::ops::Div<$a> for $a {
-                    type Output = f32;
+                    type Output = syunit::FloatBase;
 
                     #[inline(always)]
                     fn div(self, rhs : $a) -> Self::Output {
@@ -301,20 +301,17 @@
 
                     #[inline]
                     fn mul(self, rhs : syunit::Factor) -> Self::Output {
-                        Self(self.0 * rhs.as_f32())
+                        Self(self.0 * rhs.as_float())
                     }
                 }
             //  
 
             impl syunit::Unit for $a { 
-                /// Zero value of this unit (0.0)
                 const ZERO : Self = Self(0.0);
-                /// Positive Infinity value of this unit (f32::INFINITY)
-                const INFINITY : Self = Self(f32::INFINITY);
-                /// Negative Infinity value of this unit (f32::INFINITY)
-                const NEG_INFINITY : Self = Self(f32::NEG_INFINITY);
-                /// NaN value of this unit (f32::NAN)
-                const NAN : Self = Self(f32::NAN);
+                const INFINITY : Self = Self(syunit::FloatBase::INFINITY);
+
+                const NEG_INFINITY : Self = Self(syunit::FloatBase::NEG_INFINITY);
+                const NAN : Self = Self(syunit::FloatBase::NAN);
             }
         };
     }
@@ -327,7 +324,7 @@
 
             impl core::fmt::Display for $name {
                 fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-                    <f32 as core::fmt::Display>::fmt(&self.0, f)
+                    <syunit::FloatBase as core::fmt::Display>::fmt(&self.0, f)
                 }
             }
         };
@@ -459,11 +456,11 @@ macro_rules! inertia_unit {
             type Reduced = $reduced;
 
             fn reduce(self, ratio : $length) -> Self::Reduced {
-                Self::Reduced::from(<Self as Into<f32>>::into(self) * <$length as Into<f32>>::into(ratio) * <$length as Into<f32>>::into(ratio) * $conv)
+                Self::Reduced::from(<Self as Into<syunit::FloatBase>>::into(self) * <$length as Into<syunit::FloatBase>>::into(ratio) * <$length as Into<syunit::FloatBase>>::into(ratio) * $conv)
             }
 
             fn extend(reduced : Self::Reduced, ratio : $length) -> Self {
-                Self::from(<$reduced as Into<f32>>::into(reduced) / <$length as Into<f32>>::into(ratio) / <$length as Into<f32>>::into(ratio) / $conv)
+                Self::from(<$reduced as Into<syunit::FloatBase>>::into(reduced) / <$length as Into<syunit::FloatBase>>::into(ratio) / <$length as Into<syunit::FloatBase>>::into(ratio) / $conv)
             }
         }
     };

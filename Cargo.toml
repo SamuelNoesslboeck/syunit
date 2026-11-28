@@ -1,6 +1,6 @@
 [package]
 name = "syunit"
-version = "0.4.0"
+version = "0.5.0"
 edition = "2021"
 authors = [ "Samuel Nösslböck <samuel.noesslboeck@gmail.com>" ]
 description = "A small library that contains some basic units to help structuring kinematics and robotic programming in rust"
@@ -14,5 +14,6 @@ libm = { version = "0.2" }
 serde = { version = "1.0.229", default-features = false, features = [ "derive" ], optional = true }
 
 [features]
-default = [ "serde" ]
+default = [ ]
 serde = [ "dep:serde" ]
+f64 = [ ]

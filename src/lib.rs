@@ -12,8 +12,12 @@ use core::time::Duration;
 #[cfg(feature = "serde")]
 use serde::{Serialize, Deserialize}; 
 
-/// The float type used as basis for these units
-type FloatBase = f32;
+/// The float type used as basis for these units, see the `f64` feature
+#[cfg(not(feature = "f64"))]
+pub type FloatBase = f32;
+/// The float type used as basis for these units, see the `f64` feature
+#[cfg(feature = "f64")]
+pub type FloatBase = f64;
 
 // ####################
 // #    Submodules    #
@@ -131,26 +135,40 @@ use crate as syunit;
         /// Returns the unit raised to the given power `pow`
         #[inline(always)]
         fn powf(self, pow : FloatBase) -> Self {
-            Self::from(libm::powf(self.into(), pow))
+            Self::from(
+                cfg_select! {
+                    feature = "f64" => { libm::pow(self.into(), pow) }
+                    _ => { libm::powf(self.into(), pow) }
+                }
+            )
         }
 
         /* Trigonometric */
             /// Returns the sin of this units value, see [libm::sin]
             #[inline]
             fn sin(self) -> FloatBase {
-                libm::sinf(self.into())
+                cfg_select! {
+                    feature = "f64" => { libm::sin(self.into()) }
+                    _ => { libm::sinf(self.into()) }
+                }
             }
 
             /// Returns the cos of this units value, see [libm::cos]
             #[inline(always)]
             fn cos(self) -> FloatBase {
-                libm::cosf(self.into())
+                cfg_select! {
+                    feature = "f64" => { libm::cos(self.into()) }
+                    _ => { libm::sinf(self.into()) }
+                }
             }
 
             /// Returns the tan of this units value, see [libm::tan]
             #[inline(always)]
             fn tan(self) -> FloatBase {
-                libm::tanf(self.into())
+                cfg_select! {
+                    feature = "f64" => { libm::tan(self.into()) }
+                    _ => { libm::sinf(self.into()) }
+                }
             }
         /**/
 
@@ -213,19 +231,28 @@ use crate as syunit;
             /// Ceils the given unit, see [libm::ceil]
             #[inline]
             fn ceil(self) -> Self {
-                Self::from(libm::ceilf(self.into()))
+                cfg_select! {
+                    feature = "f64" => { Self::from(libm::ceil(self.into())) }
+                    _ => { Self::from(libm::ceilf(self.into())) }
+                }
             }
 
             /// Rounds the given unit, see [libm::round]
             #[inline]
             fn round(self) -> Self {
-                Self::from(libm::roundf(self.into()))
+                cfg_select! {
+                    feature = "f64" => { Self::from(libm::round(self.into())) }
+                    _ => { Self::from(libm::roundf(self.into())) }
+                }
             }
 
             /// Floors the given unit, see [libm::floor]
             #[inline]
             fn floor(self) -> Self {
-                Self::from(libm::floorf(self.into()))
+                cfg_select! {
+                    feature = "f64" => { Self::from(libm::floor(self.into())) }
+                    _ => { Self::from(libm::floorf(self.into())) }
+                }
             }
         /**/
     }
@@ -383,14 +410,20 @@ use crate as syunit;
         impl From<Seconds> for Duration {
             #[inline(always)]
             fn from(value : Seconds) -> Self {
-                Duration::from_secs_f32(value.0)
+                cfg_select! {
+                    feature = "f64" => { Self::from_secs_f64(value.into()) }
+                    _ => { Self::from_secs_f32(value.into()) }
+                }
             }
         }
 
         impl From<Duration> for Seconds {
             #[inline(always)]
             fn from(value : Duration) -> Self {
-                Self(value.as_secs_f32())
+                cfg_select! {
+                    feature = "f64" => { Self::from(value.as_secs_f64()) }
+                    _ => { Self::from(value.as_secs_f32()) }
+                }
             }
         }
     //

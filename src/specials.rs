@@ -1,6 +1,8 @@
 #[cfg(feature = "serde")]
 use serde::{Serialize, Deserialize}; 
 
+use crate::FloatBase;
+
 // #####################
 // #    SpeedFactor    #
 // #####################
@@ -12,7 +14,7 @@ use serde::{Serialize, Deserialize};
     /// 
     #[derive(Clone, Copy, Default, PartialEq, PartialOrd)]
     #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
-    pub struct Factor(f32);
+    pub struct Factor(FloatBase);
 
     impl Factor {
         // Constants
@@ -31,13 +33,13 @@ use serde::{Serialize, Deserialize};
         /// # Panics
         /// 
         /// Panics if the given 'val' is out of bounds (0 <= val <= 1)
-        pub fn new(val : f32) -> Self {
+        pub fn new(val : FloatBase) -> Self {
             Self::try_new(val)
                 .expect("Given value for factor is out of bounds!")
         }
 
         /// Tries to create a new factor, will be `None` if `val` is not between or equal to 0 and 1
-        pub fn try_new(val : f32) -> Option<Self> {
+        pub fn try_new(val : FloatBase) -> Option<Self> {
             if (val >= 0.0) & (val <= 1.0) {
                 Some(Self(val))
             } else {
@@ -52,27 +54,27 @@ use serde::{Serialize, Deserialize};
         /// An out of bounds factor might throw up important logic
         /// 
         /// Should only be used for creating literals
-        pub const unsafe fn new_unchecked(val : f32) -> Self {
+        pub const unsafe fn new_unchecked(val : FloatBase) -> Self {
             Self(val)
         }
 
         /// embedded_hal helper function
         pub fn get_duty(self) -> u16 {
-            ((u16::MAX as f32) * self.0) as u16 
+            ((u16::MAX as FloatBase) * self.0) as u16 
         }
 
         /// embedded_hal helper function
         pub fn get_duty_for(self, max_duty : u16) -> u16 {
-            ((max_duty as f32) * self.0) as u16 
+            ((max_duty as FloatBase) * self.0) as u16 
         }
 
-        /// Get the [f32] value of the factor
-        pub const fn as_f32(self) -> f32 {
+        /// Get the [f32] / [f64] value of the factor
+        pub const fn as_float(self) -> FloatBase {
             self.0
         }
     }
 
-    impl From<Factor> for f32 {
+    impl From<Factor> for FloatBase {
         fn from(value: Factor) -> Self {
             value.0
         }
