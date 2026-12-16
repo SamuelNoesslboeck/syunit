@@ -298,9 +298,6 @@ use crate as syunit;
     /// }
     /// ```
     pub trait UnitSet : Copy + Clone + Debug + Default {
-        /// Time unit of the [UnitSet], most likely [Seconds]
-        type Time : Unit + AdditiveUnit;
-
         /// Position unit of the [UnitSet]
         /// 
         /// Uses the same physical unit as [UnitSet::Distance], however it represents an *absolute position*, not a distance! 
@@ -324,24 +321,24 @@ use crate as syunit;
             /// Unlike [UnitSet::Position], this unit represents a *relative distance*, not a position! See [UnitSet::Position] for more infos!
             type Distance : 
                 Unit + AdditiveUnit +
-                DerivableUnit<Self::Time, Result = Self::Velocity>;
+                DerivableUnit<Seconds, Result = Self::Velocity>;
 
             /// Velocity unit of the [UnitSet]
             type Velocity : 
                 Unit + AdditiveUnit +
-                DerivableUnit<Self::Time, Result = Self::Acceleration> +
-                IntegrableUnit<Self::Time, Result = Self::Distance>;
+                DerivableUnit<Seconds, Result = Self::Acceleration> +
+                IntegrableUnit<Seconds, Result = Self::Distance>;
 
             /// Acceleration unit of the [UnitSet]
             type Acceleration :
                 Unit + AdditiveUnit +
-                DerivableUnit<Self::Time, Result = Self::Jolt> +
-                IntegrableUnit<Self::Time, Result = Self::Velocity>;
+                DerivableUnit<Seconds, Result = Self::Jolt> +
+                IntegrableUnit<Seconds, Result = Self::Velocity>;
 
             /// Jolt unit of the [UnitSet]
             type Jolt :
                 Unit + AdditiveUnit +
-                IntegrableUnit<Self::Time, Result = Self::Acceleration>;
+                IntegrableUnit<Seconds, Result = Self::Acceleration>;
         // 
 
         // Dynamics

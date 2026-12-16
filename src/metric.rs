@@ -75,8 +75,6 @@ use crate as syunit;
     pub struct MetricMM { }
 
     impl UnitSet for MetricMM {
-        type Time = Seconds;
-
         type Position = PositionMM;
 
         type Distance = Millimeters;
@@ -117,8 +115,6 @@ use crate as syunit;
     pub struct Rotary { }
 
     impl UnitSet for Rotary {
-        type Time = Seconds;
-
         type Position = PositionRad;
 
         type Distance = Radians;
