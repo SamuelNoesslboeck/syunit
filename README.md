@@ -139,11 +139,11 @@ There is also a tool for defining functions in a more general way, with the help
 ```rust
 use syunit::prelude::*;
 
-fn get_distance<U : UnitSet>(vel : U::Velocity, time : U::Time) -> U::Distance {
+fn get_distance<U : UnitSet>(vel : U::Velocity, time : Seconds) -> U::Distance {
     vel * time      // Compiler automatically checks if the types match
 }
 
-fn time_for_dist_accelerating<U : UnitSet>(distance : U::Distance, vel_start : U::Velocity, vel_end : U::Velocity) -> U::Time {
+fn time_for_dist_accelerating<U : UnitSet>(distance : U::Distance, vel_start : U::Velocity, vel_end : U::Velocity) -> Seconds {
     let vel_avg = (vel_start + vel_end) / 2.0;
     distance / vel_avg
 }

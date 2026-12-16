@@ -293,7 +293,7 @@ use crate as syunit;
     /// ```rust
     /// use syunit::UnitSet;
     /// 
-    /// fn get_distance<U : UnitSet>(vel : U::Velocity, time : U::Time) -> U::Distance {
+    /// fn get_distance<U : UnitSet>(vel : U::Velocity, time : Seconds) -> U::Distance {
     ///     vel * time      // Compiler automatically checks if the types match
     /// }
     /// ```
