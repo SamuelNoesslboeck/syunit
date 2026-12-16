@@ -291,7 +291,7 @@ use crate as syunit;
     /// This trait is useful when defining a function/struct/trait while not wanting to specify any units
     /// 
     /// ```rust
-    /// use syunit::UnitSet;
+    /// use syunit::{Seconds, UnitSet};
     /// 
     /// fn get_distance<U : UnitSet>(vel : U::Velocity, time : Seconds) -> U::Distance {
     ///     vel * time      // Compiler automatically checks if the types match
